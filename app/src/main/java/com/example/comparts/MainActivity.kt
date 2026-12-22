@@ -48,6 +48,14 @@ import com.example.comparts.viewmodel.SupplierViewModel
 import com.example.comparts.viewmodel.TransactionViewModel
 import com.example.comparts.viewmodel.CategoryViewModel
 
+private val topLevelRoutes = setOf(
+    Screen.Items.route,
+    Screen.Transaction.route,
+    Screen.Home.route,
+    Screen.Supplier.route,
+    Screen.Report.route
+)
+
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -81,25 +89,14 @@ class MainActivity : ComponentActivity() {
 
                 LaunchedEffect(intent) {
                     val navigateTo = intent.getStringExtra("navigate_to")
-                    if (navigateTo == "items") {
+                    if (navigateTo == Screen.Items.route) {
                         navController.navigate(Screen.Items.route)
                     }
                 }
 
                 val navBackStackEntry by navController.currentBackStackEntryAsState()
                 val currentRoute = navBackStackEntry?.destination?.route
-                val showBottomBar = currentRoute in listOf(
-                    Screen.Home.route,
-                    Screen.Items.route,
-                    Screen.Transaction.route,
-                    Screen.Supplier.route,
-                    Screen.Report.route,
-                    Screen.Category.route,
-                    "add_item",
-                    "add_transaction",
-                    "add_supplier",
-                    "transaction"
-                )
+                val showBottomBar = currentRoute in topLevelRoutes
 
                 Scaffold(
                     bottomBar = {
@@ -117,37 +114,37 @@ class MainActivity : ComponentActivity() {
                         composable(Screen.Signup.route) { SignupScreen(navController) }
                         composable(Screen.Home.route) { HomeScreen(navController, itemViewModel, supplierViewModel, transactionViewModel, authViewModel) }
                         composable(Screen.Profile.route) { ProfileScreen(navController, authViewModel) }
-                        composable("edit_profile") { EditProfileScreen(navController, authViewModel) }
+                        composable(Screen.EditProfile.route) { EditProfileScreen(navController, authViewModel) }
                         composable(Screen.Items.route) { ItemScreen(navController, itemViewModel) }
-                        composable("add_item") { AddItemScreen(navController, itemViewModel) }
-                        composable("item_detail/{itemId}") { backStackEntry ->
+                        composable(Screen.AddItem.route) { AddItemScreen(navController, itemViewModel) }
+                        composable(Screen.ItemDetail.route) { backStackEntry ->
                             val itemId = backStackEntry.arguments?.getString("itemId")
                             ItemDetailScreen(navController, itemId, itemViewModel, transactionViewModel, categoryViewModel, supplierViewModel)
                         }
-                        composable("edit_item/{itemId}") { backStackEntry ->
+                        composable(Screen.EditItem.route) { backStackEntry ->
                             val itemId = backStackEntry.arguments?.getString("itemId")
                             EditItemScreen(navController, itemViewModel, itemId)
                         }
                         composable(Screen.Supplier.route) { SupplierScreen(navController, supplierViewModel) }
-                        composable("add_supplier") { AddSupplierScreen(navController, supplierViewModel) }
-                        composable("edit_supplier/{supplierId}") { backStackEntry ->
+                        composable(Screen.AddSupplier.route) { AddSupplierScreen(navController, supplierViewModel) }
+                        composable(Screen.EditSupplier.route) { backStackEntry ->
                             val supplierId = backStackEntry.arguments?.getString("supplierId")
                             EditSupplierScreen(navController, supplierViewModel, supplierId)
                         }
                         composable(Screen.Transaction.route) { TransactionScreen(navController, transactionViewModel, itemViewModel) }
-                        composable("add_transaction") { AddTransactionScreen(navController, transactionViewModel, itemViewModel, authViewModel) }
-                        composable("transaction_detail/{transactionId}") { backStackEntry ->
+                        composable(Screen.AddTransaction.route) { AddTransactionScreen(navController, transactionViewModel, itemViewModel, authViewModel) }
+                        composable(Screen.TransactionDetail.route) { backStackEntry ->
                             val transactionId = backStackEntry.arguments?.getString("transactionId")
                             TransactionDetailScreen(navController, transactionId, transactionViewModel, itemViewModel)
                         }
-                        composable("edit_transaction/{transactionId}") { backStackEntry ->
+                        composable(Screen.EditTransaction.route) { backStackEntry ->
                             val transactionId = backStackEntry.arguments?.getString("transactionId")
                             EditTransactionScreen(navController, transactionId, transactionViewModel, itemViewModel, authViewModel)
                         }
                         composable(Screen.Report.route) { ReportScreen(itemViewModel, transactionViewModel, categoryViewModel) }
                         composable(Screen.Category.route) { CategoryScreen(navController, categoryViewModel) }
-                        composable("add_category") { AddCategoryScreen(navController, categoryViewModel) }
-                        composable("edit_category/{categoryId}") { backStackEntry ->
+                        composable(Screen.AddCategory.route) { AddCategoryScreen(navController, categoryViewModel) }
+                        composable(Screen.EditCategory.route) { backStackEntry ->
                             val categoryId = backStackEntry.arguments?.getString("categoryId")
                             EditCategoryScreen(navController, categoryId, categoryViewModel)
                         }

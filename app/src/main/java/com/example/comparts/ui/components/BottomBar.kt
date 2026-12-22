@@ -22,7 +22,7 @@ fun BottomBar(navController: NavController) {
         NavigationBarItem(
             selected = currentRoute == Screen.Items.route,
             onClick = { navigateToTab(navController, Screen.Items.route) },
-            icon = { Icon(Icons.Default.List, contentDescription = "Inventory") },
+            icon = { Icon(Icons.Default.Inventory2, contentDescription = "Inventory") },
             label = { Text("Inventory") }
         )
 
@@ -30,7 +30,7 @@ fun BottomBar(navController: NavController) {
         NavigationBarItem(
             selected = currentRoute == Screen.Transaction.route,
             onClick = { navigateToTab(navController, Screen.Transaction.route) },
-            icon = { Icon(Icons.Default.Refresh, contentDescription = "Transactions") },
+            icon = { Icon(Icons.Default.SwapHoriz, contentDescription = "Transactions") },
             label = { Text("Transactions") }
         )
 
@@ -46,7 +46,7 @@ fun BottomBar(navController: NavController) {
         NavigationBarItem(
             selected = currentRoute == Screen.Supplier.route,
             onClick = { navigateToTab(navController, Screen.Supplier.route) },
-            icon = { Icon(Icons.Default.Person, contentDescription = "Suppliers") },
+            icon = { Icon(Icons.Default.LocalShipping, contentDescription = "Suppliers") },
             label = { Text("Suppliers") }
         )
 
@@ -54,7 +54,7 @@ fun BottomBar(navController: NavController) {
         NavigationBarItem(
             selected = currentRoute == Screen.Report.route,
             onClick = { navigateToTab(navController, Screen.Report.route) },
-            icon = { Icon(Icons.Default.Info, contentDescription = "Reports") },
+            icon = { Icon(Icons.Default.Assessment, contentDescription = "Reports") },
             label = { Text("Reports") }
         )
     }
