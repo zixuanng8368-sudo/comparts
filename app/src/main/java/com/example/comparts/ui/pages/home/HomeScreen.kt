@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -24,6 +25,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import com.example.comparts.data.model.Item
+import com.example.comparts.navigation.Screen
 import com.example.comparts.viewmodel.ItemViewModel
 import com.example.comparts.viewmodel.SupplierViewModel
 import com.example.comparts.viewmodel.TransactionViewModel
@@ -53,6 +56,18 @@ fun HomeScreen(
     val scrollState = rememberScrollState()
     val scope = rememberCoroutineScope()
     var alertsSectionY by remember { mutableFloatStateOf(0f) }
+
+    var showAlertsDialog by rememberSaveable { mutableStateOf(false) }
+    if (showAlertsDialog) {
+        LowStockDialog(
+            alerts = lowStockList,
+            onDismiss = { showAlertsDialog = false },
+            onSelect = { item ->
+                showAlertsDialog = false
+                navController.navigate(Screen.ItemDetail.createRoute(item.itemId))
+            }
+        )
+    }
 
     // Low Stock Notification Logic (System Alert)
     LaunchedEffect(lowInStockCount) {
@@ -91,7 +106,7 @@ fun HomeScreen(
                     )
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = { /* View Notifications */ }) {
+                    IconButton(onClick = { showAlertsDialog = true }) {
                         BadgedBox(
                             badge = {
                                 if (lowInStockCount > 0) {
@@ -99,14 +114,14 @@ fun HomeScreen(
                                 }
                             }
                         ) {
-                            Icon(Icons.Default.Notifications, contentDescription = "Notifications", tint = MaterialTheme.colorScheme.primary)
+                            Icon(Icons.Default.Notifications, contentDescription = "View low stock alerts", tint = MaterialTheme.colorScheme.primary)
                         }
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                     Surface(
                         modifier = Modifier
                             .size(48.dp)
-                            .clickable { navController.navigate("profile") },
+                            .clickable { navController.navigate(Screen.Profile.route) },
                         shape = CircleShape,
                         color = MaterialTheme.colorScheme.surfaceVariant
                     ) {
@@ -170,9 +185,9 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
-                QuickActionButton("Add Item", Icons.Default.Add, MaterialTheme.colorScheme.primary) { navController.navigate("add_item") }
-                QuickActionButton("Transaction", Icons.Default.SwapHoriz, Color(0xFF00C853)) { navController.navigate("transaction") }
-                QuickActionButton("Supplier", Icons.Default.LocalShipping, Color(0xFFFF9800)) { navController.navigate("add_supplier") }
+                QuickActionButton("Add Item", Icons.Default.Add, MaterialTheme.colorScheme.primary) { navController.navigate(Screen.AddItem.route) }
+                QuickActionButton("Transaction", Icons.Default.SwapHoriz, Color(0xFF00C853)) { navController.navigate(Screen.Transaction.route) }
+                QuickActionButton("Supplier", Icons.Default.LocalShipping, Color(0xFFFF9800)) { navController.navigate(Screen.AddSupplier.route) }
             }
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -202,7 +217,7 @@ fun HomeScreen(
                         badgeColor = Color(0xFFFF4C4C),
                         cardColor = MaterialTheme.colorScheme.primary,
                         imageUrl = item.itemImageUrl,
-                        onClick = { navController.navigate("item_detail/${item.itemId}") }
+                        onClick = { navController.navigate(Screen.ItemDetail.createRoute(item.itemId)) }
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                 }
@@ -249,6 +264,47 @@ fun HomeScreen(
             Spacer(modifier = Modifier.height(32.dp))
         }
     }
+}
+
+@Composable
+private fun LowStockDialog(
+    alerts: List<Item>,
+    onDismiss: () -> Unit,
+    onSelect: (Item) -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Low Stock Alerts (${alerts.size})") },
+        text = {
+            if (alerts.isEmpty()) {
+                Text("No low-stock items to display.")
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 320.dp)
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    alerts.forEach { item ->
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable(onClickLabel = "View item details") { onSelect(item) }
+                                .padding(vertical = 10.dp)
+                        ) {
+                            Text(item.itemName, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                text = "In stock: ${item.itemStockQuantity}  /  Minimum: ${item.itemMinStockLevel}",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } }
+    )
 }
 
 @Composable
