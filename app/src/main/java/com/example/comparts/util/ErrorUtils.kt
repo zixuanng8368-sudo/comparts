@@ -36,7 +36,47 @@ fun mapThrowableToMessage(throwable: Throwable): String {
         message.contains("timeout", ignoreCase = true) -> 
             "Network connection error. Please check your internet and try again."
 
+        // Password and form validation errors (CR-02)
+        message.contains("AUTH_SESSION_REQUIRED", ignoreCase = true) ->
+            "Your session has expired. Please log in again."
+
+        message.contains("PROFILE_SYNC_FAILED", ignoreCase = true) ->
+            "Account username was updated, but the profile could not be synchronized. Please retry."
+
+        message.contains("missing email or phone", ignoreCase = true) ->
+            "Email is required. Please enter your email address."
+
+        message.contains("missing password", ignoreCase = true) ||
+        message.contains("requires a valid password", ignoreCase = true) ->
+            "Password is required. Please enter a valid password."
+
+        message.contains("same_password", ignoreCase = true) ||
+        message.contains("New password should be different", ignoreCase = true) ->
+            "New password must be different from your current password."
+
+        message.contains("current_password", ignoreCase = true) ||
+        message.contains("current password", ignoreCase = true) ->
+            "Could not verify your current password. Please check it and try again."
+
+        message.contains("reauthentication", ignoreCase = true) ||
+        message.contains("reauthenticate", ignoreCase = true) ||
+        message.contains("nonce", ignoreCase = true) ->
+            "For security, please sign in again before changing your password."
+
+        message.contains("validation_failed", ignoreCase = true) ->
+            "Please check the required fields and try again."
+
         // Generic fallback
         else -> message
+    }
+}
+
+/** Do not expose unrecognized raw server errors in authentication screens. */
+fun mapAuthThrowableToMessage(throwable: Throwable): String {
+    val mapped = mapThrowableToMessage(throwable)
+    return if (mapped == throwable.message) {
+        "The account operation could not be completed. Please try again."
+    } else {
+        mapped
     }
 }
