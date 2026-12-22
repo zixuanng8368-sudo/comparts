@@ -7,17 +7,15 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
-import com.example.comparts.MainActivity
 
 object NotificationHelper {
     private const val CHANNEL_ID = "low_stock_channel"
     private const val CHANNEL_NAME = "Low Stock Alerts"
     private const val NOTIFICATION_ID = 1001
-    
+
     private var lastNotifiedCount = -1
 
     fun showLowStockNotification(context: Context, itemCount: Int) {
-        // Only notify if the count of low stock items has increased
         if (itemCount <= lastNotifiedCount) return
         lastNotifiedCount = itemCount
 
@@ -30,13 +28,13 @@ object NotificationHelper {
             notificationManager.createNotificationChannel(channel)
         }
 
-        val intent = Intent(context, MainActivity::class.java).apply {
+        val launchIntent = (context.packageManager.getLaunchIntentForPackage(context.packageName) ?: Intent()).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             putExtra("navigate_to", "items")
         }
-        
+
         val pendingIntent = PendingIntent.getActivity(
-            context, 0, intent, 
+            context, 0, launchIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
