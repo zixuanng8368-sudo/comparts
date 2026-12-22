@@ -125,15 +125,7 @@ fun SignupScreen(navController: NavController, viewModel: AuthViewModel = viewMo
 
         Button(
             onClick = {
-                if (username.isBlank()) {
-                    viewModel.signUp(email, password, username)
-                } else if (email.isBlank()) {
-                    viewModel.signUp(email, password, username)
-                } else if (password.length < 6) {
-                    viewModel.signUp(email, password, username)
-                } else {
-                    viewModel.signUp(email, password, username)
-                }
+                viewModel.signUp(email, password, username)
             },
             enabled = authState !is AuthState.Loading,
             modifier = Modifier
@@ -147,6 +139,15 @@ fun SignupScreen(navController: NavController, viewModel: AuthViewModel = viewMo
             } else {
                 Text("Sign Up", fontSize = 16.sp, color = MaterialTheme.colorScheme.onPrimary)
             }
+        }
+
+        if (authState is AuthState.ConfirmationRequired) {
+            Text(
+                text = "Account registered. Check your email for a confirmation link before logging in.",
+                color = MaterialTheme.colorScheme.onSurface,
+                fontSize = 12.sp,
+                modifier = Modifier.padding(top = 8.dp)
+            )
         }
 
         if (authState is AuthState.Error) {

@@ -115,11 +115,7 @@ fun LoginScreen(navController: NavController, viewModel: AuthViewModel = viewMod
 
             Button(
                 onClick = {
-                    if (email.isBlank() || password.isBlank()) {
-                        viewModel.signIn(email, password)
-                    } else {
-                        viewModel.signIn(email, password)
-                    }
+                    viewModel.signIn(email, password)
                 },
                 enabled = authState !is AuthState.Loading,
                 modifier = Modifier

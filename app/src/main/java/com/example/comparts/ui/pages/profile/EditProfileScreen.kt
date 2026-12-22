@@ -25,18 +25,26 @@ import kotlinx.serialization.json.jsonPrimitive
 @Composable
 fun EditProfileScreen(navController: NavController, authViewModel: AuthViewModel = viewModel()) {
     var username by remember { mutableStateOf("") }
-    val authState by authViewModel.authState.collectAsState()
+    val authState by authViewModel.profileState.collectAsState()
     
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
-        val user = authViewModel.getFullUser()
+        authViewModel.resetProfileState()
+        val user = try {
+            authViewModel.getFullUser()
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            authViewModel.currentUser()
+        }
         username = user?.userMetadata?.get("username")?.jsonPrimitive?.content ?: ""
     }
 
     LaunchedEffect(authState) {
         if (authState is AuthState.Success) {
+            authViewModel.resetProfileState()
             navController.popBackStack()
         }
     }

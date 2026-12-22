@@ -34,6 +34,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
+import com.example.comparts.util.InventoryInput
+import com.example.comparts.util.validateInventoryNumbers
 import com.example.comparts.data.model.Item
 import com.example.comparts.ui.components.BlueTextField
 import com.example.comparts.viewmodel.ItemViewModel
@@ -302,25 +304,23 @@ fun EditItemScreen(
 
                 Button(
                     onClick = {
-                        val priceVal = itemPrice.toDoubleOrNull()
-                        val stockVal = currentStock.toIntOrNull()
-
                         existingItem?.let { item ->
+                            val numbers = validateInventoryNumbers(
+                                itemPrice, currentStock, minThreshold, item.itemMinStockLevel
+                            )
                             if (itemName.isBlank()) {
                                 scope.launch { snackbarHostState.showSnackbar("Item Name is required") }
-                            } else if (itemPrice.isBlank() || priceVal == null) {
-                                scope.launch { snackbarHostState.showSnackbar("Invalid Unit Price") }
-                            } else if (currentStock.isBlank() || stockVal == null) {
-                                scope.launch { snackbarHostState.showSnackbar("Invalid Current Stock") }
-                            } else {
+                            } else if (numbers is InventoryInput.Invalid) {
+                                scope.launch { snackbarHostState.showSnackbar(numbers.message) }
+                            } else if (numbers is InventoryInput.Valid) {
                                 isSaving = true
                                 val updateAction = { imageUrl: String? ->
                                     val updatedItem = item.copy(
                                         itemName = itemName,
                                         itemSku = itemSku,
-                                        itemPrice = priceVal,
-                                        itemStockQuantity = stockVal,
-                                        itemMinStockLevel = minThreshold.toIntOrNull() ?: item.itemMinStockLevel,
+                                        itemPrice = numbers.price,
+                                        itemStockQuantity = numbers.stock,
+                                        itemMinStockLevel = numbers.threshold,
                                         categoryId = selectedCategoryId,
                                         supplierId = selectedSupplierId,
                                         itemReference = description,

@@ -21,22 +21,55 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.comparts.viewmodel.AuthViewModel
-import io.github.jan.supabase.auth.user.UserInfo
+import com.example.comparts.viewmodel.AuthState
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.jsonPrimitive
 
 @Composable
 fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel = viewModel()) {
     val notificationEnabled by authViewModel.notificationsEnabled.collectAsState()
-    var user by remember { mutableStateOf<UserInfo?>(null) }
-    
+    var user by remember { mutableStateOf(authViewModel.currentUser()) }
+    var showPasswordDialog by remember { mutableStateOf(false) }
+    val passwordState by authViewModel.passwordState.collectAsState()
+    val snackbarHostState = remember { SnackbarHostState() }
+
     LaunchedEffect(Unit) {
-        user = authViewModel.getFullUser()
+        try {
+            user = authViewModel.getFullUser()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            user = authViewModel.currentUser()
+        }
+    }
+
+    LaunchedEffect(passwordState) {
+        if (passwordState is AuthState.Loading) {
+            showPasswordDialog = true
+        } else if (passwordState is AuthState.Success) {
+            showPasswordDialog = false
+            authViewModel.resetPasswordState()
+            snackbarHostState.showSnackbar("Password changed successfully.")
+        }
+    }
+
+    if (showPasswordDialog) {
+        ChangePasswordDialog(
+            state = passwordState,
+            onDismiss = {
+                authViewModel.resetPasswordState()
+                showPasswordDialog = false
+            },
+            onSave = authViewModel::updatePassword
+        )
     }
 
     val username = user?.userMetadata?.get("username")?.jsonPrimitive?.content ?: "User"
     val email = user?.email ?: "No Email"
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         containerColor = MaterialTheme.colorScheme.background
     ) { paddingValues ->
         Column(
@@ -121,7 +154,10 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel = v
             ListItem(
                 headlineContent = { Text("Change Password") },
                 trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) },
-                modifier = Modifier.clickable { /* Navigate to change password */ },
+                modifier = Modifier.clickable {
+                    authViewModel.resetPasswordState()
+                    showPasswordDialog = true
+                },
                 colors = ListItemDefaults.colors(
                     containerColor = Color.Transparent,
                     headlineColor = MaterialTheme.colorScheme.onSurface
@@ -151,4 +187,67 @@ fun ProfileScreen(navController: NavController, authViewModel: AuthViewModel = v
             }
         }
     }
+}
+
+@Composable
+private fun ChangePasswordDialog(
+    state: AuthState,
+    onDismiss: () -> Unit,
+    onSave: (String, String, String) -> Unit
+) {
+    var current by remember { mutableStateOf("") }
+    var newPassword by remember { mutableStateOf("") }
+    var confirmation by remember { mutableStateOf("") }
+    val loading = state is AuthState.Loading
+
+    AlertDialog(
+        onDismissRequest = { if (!loading) onDismiss() },
+        title = { Text("Change Password") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(
+                    value = current,
+                    onValueChange = { current = it },
+                    label = { Text("Current password") },
+                    visualTransformation = PasswordVisualTransformation(),
+                    singleLine = true,
+                    enabled = !loading
+                )
+                OutlinedTextField(
+                    value = newPassword,
+                    onValueChange = { newPassword = it },
+                    label = { Text("New password") },
+                    visualTransformation = PasswordVisualTransformation(),
+                    singleLine = true,
+                    enabled = !loading
+                )
+                OutlinedTextField(
+                    value = confirmation,
+                    onValueChange = { confirmation = it },
+                    label = { Text("Confirm new password") },
+                    visualTransformation = PasswordVisualTransformation(),
+                    singleLine = true,
+                    enabled = !loading
+                )
+                if (state is AuthState.Error) {
+                    Text(state.message, color = MaterialTheme.colorScheme.error)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = !loading,
+                onClick = { onSave(current, newPassword, confirmation) }
+            ) {
+                if (loading) {
+                    CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                } else {
+                    Text("Save Password")
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(enabled = !loading, onClick = onDismiss) { Text("Cancel") }
+        }
+    )
 }
